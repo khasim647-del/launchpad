@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build Your Own AI Job-Hunting Agent with Claude — Free Setup Guide</title>
+<meta name="description" content="Free step-by-step guide: set up a Claude agent that finds jobs every morning, picks your top 5, drafts recruiter messages and tracks every application. It never applies or sends anything without your OK.">
+<meta property="og:title" content="Build Your Own AI Job-Hunting Agent with Claude">
+<meta property="og:description" content="Free step-by-step setup guide, with copy-paste prompts.">
+<meta property="og:type" content="article">
+<meta name="theme-color" content="#2234d6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d1330; --muted:#5b6380; --line:#e6e8f0; --soft:#f5f6fb;
+    --blue:#2234d6; --blue-soft:#eef0ff; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:70px}
+  body{margin:0; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink);
+       background:#fff; line-height:1.65; font-size:17px; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px; margin:0 auto; padding:0 20px}
+  /* hero */
+  header.hero{padding:56px 0 32px; border-bottom:1px solid var(--line);
+       background:linear-gradient(180deg,#f7f8ff 0%,#fff 100%)}
+  .badge{display:inline-flex; gap:8px; align-items:center; font-size:13px; font-weight:600; color:var(--blue);
+       background:var(--blue-soft); padding:6px 12px; border-radius:999px}
+  h1{font-family:Fraunces,Georgia,serif; font-weight:600; font-size:clamp(32px,7vw,48px); line-height:1.12;
+       margin:18px 0 14px; letter-spacing:-.01em}
+  h1 em{font-style:normal; color:var(--blue)}
+  .lede{color:var(--muted); font-size:18px; margin:0 0 26px}
+  .actions{display:flex; flex-wrap:wrap; gap:10px}
+  .btn{display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:12px; font-weight:600;
+       font-size:15px; text-decoration:none; border:1px solid var(--line); color:var(--ink); background:#fff}
+  .btn.primary{background:var(--blue); color:#fff; border-color:var(--blue)}
+  .btn:hover{filter:brightness(.97)}
+  .byline{margin-top:22px; font-size:14px; color:var(--muted)}
+  /* toc */
+  nav.toc{position:sticky; top:0; z-index:5; background:rgba(255,255,255,.94); backdrop-filter:blur(8px);
+       border-bottom:1px solid var(--line)}
+  nav.toc .wrap{display:flex; gap:8px; overflow-x:auto; padding-top:10px; padding-bottom:10px; scrollbar-width:none}
+  nav.toc .wrap::-webkit-scrollbar{display:none}
+  nav.toc a{flex:0 0 auto; font-size:13.5px; font-weight:500; color:var(--muted); text-decoration:none;
+       padding:6px 12px; border-radius:999px; background:var(--soft)}
+  nav.toc a:hover{color:var(--blue); background:var(--blue-soft)}
+  /* content */
+  main{padding:20px 0 40px}
+  h2{font-family:Fraunces,Georgia,serif; font-weight:600; font-size:28px; line-height:1.2; margin:48px 0 12px}
+  h3{font-size:18px; margin:30px 0 10px}
+  h3.step{display:flex; align-items:center; gap:10px}
+  h3.step::before{content:attr(data-n); flex:0 0 30px; height:30px; border-radius:9px; background:var(--blue);
+       color:#fff; font-size:14px; display:grid; place-items:center}
+  ul,ol{padding-left:22px} li{margin:6px 0}
+  strong{font-weight:600}
+  a{color:var(--blue)}
+  .prompt{border:1px solid var(--line); border-radius:var(--radius); background:var(--soft); overflow:hidden; margin:10px 0 8px}
+  .prompt-bar{display:flex; justify-content:space-between; align-items:center; padding:8px 10px 8px 14px;
+       border-bottom:1px solid var(--line); background:#fff; font-size:12.5px; font-weight:600; color:var(--muted);
+       text-transform:uppercase; letter-spacing:.04em}
+  .copy{font:600 13px Inter,sans-serif; color:#fff; background:var(--blue); border:0; border-radius:8px;
+       padding:7px 14px; cursor:pointer}
+  .copy.done{background:#15803d}
+  .ptext{margin:0; padding:14px 16px; font-size:15px; line-height:1.6; white-space:normal;
+       font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .callout{margin:44px 0 0; padding:22px; border-radius:var(--radius); background:var(--blue-soft)}
+  .callout h2{margin:0 0 6px; font-size:22px}
+  .callout p{margin:0 0 16px; color:var(--muted)}
+  footer{border-top:1px solid var(--line); padding:26px 0 40px; color:var(--muted); font-size:14px}
+  @media print{nav.toc,.actions,.copy{display:none} .prompt{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <span class="badge">✦ Free setup guide</span>
+    <h1>Build your own <em>AI job-hunting agent</em> with Claude</h1>
+    <p class="lede">Every morning it finds fresh jobs, picks the 5 to apply to first, drafts recruiter messages and tracks every application. It never applies or sends anything without your OK.</p>
+    <div class="actions">
+      <a class="btn primary" href="#setup-step-by-step">Start the setup →</a>
+      <a class="btn" href="agent-guide.pdf" download>⬇ Download PDF</a>
+      <a class="btn" href="agent-guide.docx" download>⬇ Word file</a>
+    </div>
+    <div class="byline">By Khasim · About 30 minutes to set up · Works with the Claude desktop app</div>
+  </div>
+</header>
+
+<nav class="toc"><div class="wrap"><a href="#what-this-agent-does">What this agent does</a><a href="#what-you-need">What you need</a><a href="#setup-step-by-step">Setup, step by step</a><a href="#your-daily-routine">Your daily routine</a><a href="#tips-that-actually-get-interviews">Tips that actually get interviews</a><a href="#safety-and-privacy-rules">Safety and privacy rules</a><a href="#one-prompt-to-set-it-all-up">One prompt to set it all up</a></div></nav>
+
+<main class="wrap">
+<h2 id="what-this-agent-does">What this agent does</h2>
+<p>Every morning Claude finds fresh jobs that match your profile, picks
+the 5 you should apply to first, drafts a recruiter message for each,
+and keeps every application on one tracker board. You stay in control:
+<strong>it never applies and never sends anything for you.</strong></p>
+<p>What it handles each day:</p>
+<ol type="1">
+<li><p><strong>Searches</strong> LinkedIn, Naukri, Indeed, Foundit,
+Instahyre and company career pages for jobs posted in the last 24 hours
+(up to 7 days if there aren't enough).</p></li>
+<li><p><strong>Skips repeats</strong> by checking your board, then adds
+the new jobs to it.</p></li>
+<li><p><strong>Ranks a top 5</strong> by skill match, freshness,
+applicant count, a named recruiter, and people you know at the
+company.</p></li>
+<li><p><strong>Drafts outreach</strong>: a short LinkedIn message for
+the recruiter, and a referral request when you have connections
+there.</p></li>
+<li><p><strong>Checks your inbox (read-only)</strong> for replies,
+interview invites and rejections, and moves each job to the right stage
+with the contact person's details.</p></li>
+<li><p><strong>Reminds you</strong> about follow-ups due (applied 7+
+days ago, no reply) and interviews today or tomorrow.</p></li>
+<li><p><strong>Sends you one morning message</strong> with all of the
+above and a link to the board.</p></li>
+</ol>
+<p>What you do: apply, send the messages you choose, go to interviews,
+and log what happened. The board tracks each job through <strong>Found →
+Applied → Heard back → Interview → Offer / Rejected</strong>.</p>
+<h2 id="what-you-need">What you need</h2>
+<p>You need the Claude desktop app on a computer that's awake at your
+chosen run time, plus about 30 minutes for setup.</p>
+<ul>
+<li><p><strong>Claude desktop app</strong> (Mac or Windows), signed in.
+Run the setup chat from the desktop app so Claude can use its built-in
+browser on your computer.</p></li>
+<li><p><strong>A Claude plan with scheduled tasks and
+artifacts.</strong> The daily run is a scheduled task; the board is an
+artifact.</p></li>
+<li><p><strong>Job sites signed in inside Claude's built-in
+browser</strong>: the job sites you use, for example LinkedIn, Naukri or
+Indeed. Claude won't type your passwords, so sign in yourself once when
+it opens the site.</p></li>
+<li><p><strong>Gmail connected (optional)</strong> for automatic "heard
+back" tracking. Connect it from the connector card Claude shows
+you.</p></li>
+<li><p><strong>Computer awake at run time</strong>, with the Claude app
+open. If it's asleep, that day's run can't use your signed-in browser
+and misses LinkedIn. Pick a time you're usually at the computer, or keep
+it plugged in with sleep off.</p></li>
+<li><p><strong>Your resume or profile details</strong> ready to paste in
+step 1.</p></li>
+</ul>
+<h2 id="setup-step-by-step">Setup, step by step</h2>
+<p>Send these prompts one at a time in a single chat in the Claude
+desktop app, and check each result before moving on. Replace everything
+in square brackets with your own details.</p>
+<h3 class="step" id="step-1-tell-claude-who-you-are">Step 1: Tell Claude who you
+are</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">I'm job hunting. Here is my profile, use it for every job search and
+message:<br />
+- Current role and experience: [your job title], [years] years<br />
+- Field or industry: [e.g. finance, design, marketing, software,
+healthcare]<br />
+- Key skills and tools: [your top 5-8 skills, tools or
+certifications]<br />
+- Skills I don't have hands-on yet: [anything job ads often ask for that
+you lack]<br />
+- Highlights: [the one or two achievements that make you stand
+out]<br />
+- Location: [your city], OK with [hybrid / office / remote in your
+country]<br />
+- Notice period: [immediate / 30 days / 60 days]<br />
+- Target roles: [2-4 job titles you want]<br />
+- Experience range to target: [e.g. 3-8] years<br />
+Never add skills, years or titles I don't have.</p></div>
+<h3 class="step" id="step-2-run-a-first-search">Step 2: Run a first search</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">Search [the job sites you use, e.g. LinkedIn, Naukri, Indeed] for
+jobs matching my profile, posted in the last 24 hours, in [your city]
+(hybrid or office) or remote in [your country]. Use the built-in
+browser, where I'm signed in. Only show jobs you actually opened, with
+their links. Leave out roles far above or below my experience and roles
+in unrelated fields. Show me the best 20 as a table: company, role,
+mode, experience, posted, why it fits or the gap, link. Don't apply to
+anything.</p></div>
+<h3 class="step" id="step-3-build-the-tracker-board">Step 3: Build the tracker
+board</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">Build me a job tracker web app as an artifact that saves its data
+between visits. Stages: Found, Applied, Heard back, Interview, Offer,
+Rejected, Skipped. Show stage counts at the top, a board view and a list
+view, search, a "Found today" filter, and a checkbox to mark several
+jobs Applied at once. Clicking a job opens its details: status, job
+link, applied date, contact person (name, title, phone, email), next
+step and date, interview rounds (date, interviewer, questions asked,
+notes, result), notes and a history of status changes. Add an "Up next"
+strip for next steps, upcoming interviews and follow-ups due (applied 7+
+days ago). Then add the jobs from step 2 to it with status Found.</p></div>
+<h3 class="step" id="step-4-add-the-top-5-and-outreach-drafts">Step 4: Add the top 5
+and outreach drafts</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">Add to the board a "Top 5 to apply today" section at the top. Rank by
+skill match, how fresh the posting is, fewest applicants, a recruiter
+named on the posting, people I know there, and stable employers over
+small consultancies. For each top job, store the recruiter's name and
+LinkedIn link (only if the posting shows them, never guess), a 3-4 line
+LinkedIn message for me to send after applying, and a referral request
+when I have connections there. Add Copy buttons for each message, and a
+ready follow-up message on jobs applied 7+ days ago.</p></div>
+<h3 class="step" id="step-5-connect-gmail-read-only">Step 5: Connect Gmail,
+read-only</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">I want my inbox to update the board. Show me the Gmail connector so I
+can connect it. After that, only ever READ my email: never send, reply,
+forward, draft, label, archive or delete anything. Check my inbox now
+for application confirmations and recruiter replies about jobs on the
+board, and update their status, contact details and next step. If you're
+not sure what an email means, list it for me instead of changing
+anything.</p></div>
+<h3 class="step" id="step-6-set-the-never-send-rule">Step 6: Set the never-send
+rule</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">Important standing rule: don't send any emails or messages on my
+behalf until I explicitly say "send". Remember this, and add it to every
+scheduled task you create for me.</p></div>
+<h3 class="step" id="step-7-schedule-the-daily-run">Step 7: Schedule the daily
+run</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">Create a scheduled task that runs every day at [9:30 AM] my time, on
+this computer. Each run should:<br />
+1. Read Gmail (read-only) and update the board for replies, interview
+invites and rejections.<br />
+2. Search [the job sites you use, e.g. LinkedIn, Naukri, Indeed] and the
+career pages of [companies you'd like to work for] for new matching jobs
+from the last 24 hours (up to 7 days if fewer than 10), and add only
+jobs not already on the board.<br />
+3. Pick today's top 5 and write their recruiter and referral drafts on
+the board.<br />
+4. Send me one short message: what's due today or tomorrow, status
+changes from Gmail, the top 5 with links, how many new jobs and
+follow-ups, a reminder to make a small edit to my main job-site profile,
+and on Sundays a weekly review of my reply rate by source and role
+type.<br />
+Never apply, never click Apply, Message or Connect, and never send
+anything.</p></div>
+<h3 class="step" id="step-8-keep-a-copy-on-your-computer-optional">Step 8: Keep a
+copy on your computer (optional)</h3>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">Create a folder named Job on my Desktop and save there: an Excel copy
+of the board's jobs with a Status dropdown and a summary tab, a Markdown
+file with the jobs and my setup, and a shortcut to the board.</p></div>
+<h2 id="your-daily-routine">Your daily routine</h2>
+<p>Once it's running, the job hunt takes about 45 minutes a day.</p>
+<ol type="1">
+<li><p><strong>Morning message (5 min):</strong> read what's due today,
+what changed from your inbox, and the top 5.</p></li>
+<li><p><strong>Apply to the top 5 (25 min):</strong> open each posting
+and apply. Tick each one Applied on the board.</p></li>
+<li><p><strong>Send the recruiter messages (10 min):</strong> copy each
+draft, read it, adjust it, and send it yourself on LinkedIn.</p></li>
+<li><p><strong>Follow-ups (5 min):</strong> send the ready follow-up
+message for jobs in Up next.</p></li>
+<li><p><strong>After every interview:</strong> open that job and log the
+round, the interviewer and the questions asked. Your question bank grows
+from this.</p></li>
+<li><p><strong>Once a day:</strong> make a small edit to your main
+job-site profile so recruiters see it as recently updated.</p></li>
+</ol>
+<h2 id="tips-that-actually-get-interviews">Tips that actually get
+interviews</h2>
+<p>The agent finds jobs; replies come from being early, being visible
+and knowing people.</p>
+<ul>
+<li><p><strong>Apply within hours, then message the recruiter.</strong>
+Postings under 6 hours old with few applicants get far more replies. A
+short note after applying often doubles your chances.</p></li>
+<li><p><strong>Ask for referrals.</strong> A referral skips the resume
+screen. Message ex-colleagues at the company before or right after you
+apply.</p></li>
+<li><p><strong>Keep your job-site profiles fresh.</strong> Recruiters
+search for recently updated profiles. Put your strongest highlight in
+the headline, not buried in the summary.</p></li>
+<li><p><strong>Favour large, stable employers</strong> (big tech
+centres, banks, product companies) when stability matters to you; small
+consultancies post the same role many times.</p></li>
+<li><p><strong>Close one visible gap.</strong> If the same missing skill
+keeps showing up in job descriptions, take a short course or do a small
+project with it, and show it on your profiles.</p></li>
+<li><p><strong>Prepare your career story once.</strong> Practise a
+confident 60-second version, including any gaps or contract
+roles.</p></li>
+<li><p><strong>Track what works.</strong> Use the weekly review to drop
+the sources and role types that never reply.</p></li>
+</ul>
+<h2 id="safety-and-privacy-rules">Safety and privacy rules</h2>
+<p>Set these rules on day one; they keep your accounts and your
+reputation safe.</p>
+<ul>
+<li><p><strong>Nothing is sent without your word.</strong> Claude
+drafts; you read and send. Say "send" only when you mean it.</p></li>
+<li><p><strong>No auto-applying.</strong> Job sites, LinkedIn
+especially, can restrict accounts that apply or message too fast with
+automated tools. Apply yourself.</p></li>
+<li><p><strong>Gmail stays read-only.</strong> Claude reads to spot
+replies; it doesn't reply, draft, label or delete.</p></li>
+<li><p><strong>Never share passwords, ID numbers or bank
+details</strong> with Claude, and sign in to sites yourself.</p></li>
+<li><p><strong>Check every draft.</strong> Make sure each message and
+resume says only true things about you.</p></li>
+<li><p><strong>Your board is private</strong> until you share it. Don't
+share a board that holds recruiters' phone numbers or emails.</p></li>
+<li><p><strong>When you share this guide</strong>, share the guide only,
+never your own board, files or inbox.</p></li>
+</ul>
+<h2 id="one-prompt-to-set-it-all-up">One prompt to set it all up</h2>
+<p>Prefer one go? Fill in the brackets and paste this into a new chat in
+the Claude desktop app. Claude will ask you to sign in to job sites and
+connect Gmail along the way.</p>
+<div class="prompt"><div class="prompt-bar"><span>Prompt — paste into Claude</span><button class="copy" type="button">Copy</button></div><p class="ptext">Set up a daily job-hunting agent for me. Do it step by step and show
+me each result.<br />
+<br />
+MY PROFILE (use it everywhere; never add skills, years or titles I don't
+have):<br />
+- Current role and years: [your job title, years of experience]<br />
+- Field or industry: [your field]<br />
+- Key skills and tools: [your top 5-8]<br />
+- Gaps: [skills job ads ask for that I don't have hands-on yet]<br />
+- Highlights: [what makes me stand out]<br />
+- Location and work mode: [your city; hybrid, office or remote in your
+country]<br />
+- Notice period: [immediate / 30 days / 60 days]<br />
+- Target roles: [2-4 job titles]; experience range: [e.g. 3-8]
+years<br />
+- Job sites I use: [e.g. LinkedIn, Naukri, Indeed]; companies I'd love
+to join: [list]<br />
+<br />
+RULES:<br />
+- Never apply to jobs, never click Apply, Message or Connect, and never
+send any email or message until I explicitly say "send". Remember this
+rule.<br />
+- Gmail is read-only: never send, reply, forward, draft, label, archive
+or delete.<br />
+- Only list jobs you actually opened, with real links. Never guess
+recruiter names.<br />
+<br />
+BUILD:<br />
+1. A job tracker board artifact that saves data between visits: stages
+Found, Applied, Heard back, Interview, Offer, Rejected, Skipped; stage
+counts; board and list views; search; bulk "mark applied"; job details
+with contact person, next step and date, interview rounds with
+questions, notes and history; an Up next strip for follow-ups (applied
+7+ days ago) and interviews; a Top 5 section with Copy buttons for
+recruiter, referral and follow-up messages.<br />
+2. A first search of my job sites (built-in browser) for the last 24
+hours, added to the board.<br />
+3. Show me the Gmail connector, then check my inbox (read-only) and
+update the board.<br />
+4. A scheduled task every day at [9:30 AM] on this computer that: checks
+Gmail and updates statuses; searches my job sites and my target
+companies' career pages for new jobs (last 24 hours, up to 7 days); adds
+only new jobs; picks a top 5 with recruiter and referral drafts; and
+sends me one short morning message with what's due, the top 5,
+follow-ups, a profile-refresh reminder, and a weekly review on
+Sundays.</p></div>
+
+  <div class="callout">
+    <h2>Keep it handy</h2>
+    <p>Save the full guide, with all the prompts, to go through it at your own pace.</p>
+    <div class="actions">
+      <a class="btn primary" href="agent-guide.pdf" download>⬇ Download PDF</a>
+      <a class="btn" href="agent-guide.docx" download>⬇ Word file</a>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">Made by Khasim. Share this guide freely, but never share your own board, files or inbox.</div></footer>
+
+<script>
+  document.querySelectorAll('h3.step').forEach(function(h){
+    var m = h.textContent.match(/Step\s+(\d+)/); if(m){ h.setAttribute('data-n', m[1]); h.textContent = h.textContent.replace(/^Step\s+\d+:\s*/,''); }
+  });
+  document.querySelectorAll('.prompt').forEach(function(box){
+    var btn = box.querySelector('.copy'), p = box.querySelector('.ptext');
+    btn.addEventListener('click', function(){
+      var text = p.innerText.trim();
+      function ok(){ btn.textContent='Copied ✓'; btn.classList.add('done'); setTimeout(function(){btn.textContent='Copy'; btn.classList.remove('done');},1800); }
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(ok, fallback); } else { fallback(); }
+      function fallback(){ var t=document.createElement('textarea'); t.value=text; document.body.appendChild(t); t.select(); try{document.execCommand('copy'); ok();}catch(e){} t.remove(); }
+    });
+  });
+</script>
+</body>
+</html>
