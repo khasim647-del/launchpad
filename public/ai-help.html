@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Help — Launchpad</title>
+<meta name="description" content="Free, step-by-step guides for getting real work done with AI.">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<script>
+  // Use the same light/dark choice as the Launchpad home page.
+  try {
+    var saved = JSON.parse(localStorage.getItem('mystart-theme'));
+    var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  } catch (e) {}
+</script>
+<style>
+  :root{
+    --bg:#f5f7fb; --surface:#fff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb;
+    --accent:#2563eb; --accent-hover:#1d4ed8; --accent-soft:#e8f0fe; --on-accent:#fff;
+    --shadow:0 1px 3px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.05);
+    --shadow-hover:0 4px 10px rgba(15,23,42,.08),0 12px 28px rgba(15,23,42,.08);
+    --radius:14px; color-scheme:light;
+  }
+  :root[data-theme='dark']{
+    --bg:#0f172a; --surface:#1e293b; --text:#e5e7eb; --muted:#94a3b8; --border:#334155;
+    --accent:#60a5fa; --accent-hover:#93c5fd; --accent-soft:#1e3a5f; --on-accent:#0f172a;
+    --shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.25);
+    --shadow-hover:0 4px 10px rgba(0,0,0,.35),0 12px 28px rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; min-height:100vh; display:flex; flex-direction:column;
+       font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+       background:var(--bg); color:var(--text); line-height:1.5}
+  a{color:inherit; text-decoration:none}
+  :focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  .wrap{width:100%; max-width:1000px; margin:0 auto; padding:0 20px}
+
+  header{display:flex; align-items:center; justify-content:space-between; padding-top:14px; padding-bottom:14px}
+  .logo{display:flex; align-items:center; gap:8px; font-weight:700; font-size:1.2rem}
+  .logo svg{width:26px; height:26px; fill:var(--accent)}
+  .back{font-size:.9rem; padding:7px 14px; border:1px solid var(--border); border-radius:999px;
+        background:var(--surface); box-shadow:var(--shadow)}
+  .back:hover{border-color:var(--accent)}
+
+  .intro{padding:40px 0 28px}
+  .badge{display:inline-block; font-size:.8rem; font-weight:600; color:var(--accent);
+         background:var(--accent-soft); padding:4px 12px; border-radius:999px}
+  h1{font-size:clamp(2rem,6vw,2.6rem); line-height:1.15; margin:14px 0 10px}
+  .intro p{margin:0; color:var(--muted); font-size:1.05rem; max-width:560px}
+
+  main{flex:1; padding-bottom:56px}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:20px}
+  .card{display:flex; flex-direction:column; gap:10px; padding:22px; background:var(--surface);
+        border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow);
+        transition:box-shadow .15s, transform .15s}
+  .card:hover{box-shadow:var(--shadow-hover); transform:translateY(-2px)}
+  .card-icon{width:44px; height:44px; border-radius:12px; display:grid; place-items:center;
+             font-size:1.4rem; background:var(--accent-soft)}
+  .card h2{margin:4px 0 0; font-size:1.2rem; line-height:1.3}
+  .card h2 a:hover{color:var(--accent)}
+  .card p{margin:0; color:var(--muted); font-size:.95rem}
+  .meta{font-size:.85rem; color:var(--muted)}
+  .actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:auto; padding-top:8px}
+  .btn{padding:9px 14px; border-radius:10px; font-weight:600; font-size:.9rem;
+       border:1px solid var(--border); background:var(--surface)}
+  .btn:hover{border-color:var(--accent); color:var(--accent)}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--on-accent)}
+  .btn.primary:hover{background:var(--accent-hover); color:var(--on-accent)}
+  .card.soon{box-shadow:none; background:transparent; border-style:dashed; justify-content:center;
+             align-items:center; text-align:center; min-height:200px}
+  .card.soon:hover{transform:none}
+
+  footer{padding:24px 20px; text-align:center; font-size:.9rem; color:var(--muted); border-top:1px solid var(--border)}
+  @media (max-width:640px){ .wrap{padding:0 16px} .intro{padding-top:24px} }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="logo" href="./">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z"/></svg>
+    <span>Launchpad</span>
+  </a>
+  <a class="back" href="./">← Home</a>
+</header>
+
+<section class="intro wrap">
+  <span class="badge">✦ Free guides</span>
+  <h1>AI Help</h1>
+  <p>Step-by-step guides with copy-paste prompts for getting real work done with AI. Free to read, download and share.</p>
+</section>
+
+<main class="wrap">
+  <div class="grid">
+
+    <!-- To add a guide: copy one <article class="card"> block, change the text and links,
+         and put the guide's files in the public/ folder next to this page. -->
+
+    <article class="card">
+      <div class="card-icon" aria-hidden="true">💼</div>
+      <h2><a href="agent-guide.html">Build your own AI job-hunting agent with Claude</a></h2>
+      <p>Every morning it finds fresh jobs, picks your top 5, drafts recruiter messages and tracks every application. It never applies or sends anything without your OK.</p>
+      <div class="meta">About 30 minutes to set up · 8 steps</div>
+      <div class="actions">
+        <a class="btn primary" href="agent-guide.html">Read the guide →</a>
+        <a class="btn" href="agent-guide.pdf" download>PDF</a>
+        <a class="btn" href="agent-guide.docx" download>Word</a>
+      </div>
+    </article>
+
+    <div class="card soon">
+      <div class="card-icon" aria-hidden="true">✦</div>
+      <p><strong>More guides coming soon</strong></p>
+    </div>
+
+  </div>
+</main>
+
+<footer>Launchpad — Your web, your way.</footer>
+</body>
+</html>

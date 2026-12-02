@@ -10,6 +10,12 @@ export const accountsEnabled = API_URL !== '' && GOOGLE_CLIENT_ID !== ''
 // Thrown when the saved sign-in has expired, so the app can sign the user out.
 export class SignedOutError extends Error {}
 
+// Sends a tiny request so a sleeping server starts waking up. Errors are ignored.
+export function wakeServer() {
+  if (API_URL === '') return
+  fetch(API_URL + '/').catch(() => {})
+}
+
 export async function apiRequest(path, token, { method = 'GET', body } = {}) {
   const headers = {}
   if (token) headers.Authorization = `Bearer ${token}`
@@ -22,6 +28,10 @@ export async function apiRequest(path, token, { method = 'GET', body } = {}) {
   })
 
   if (response.status === 401) throw new SignedOutError('Please sign in again.')
-  if (!response.ok) throw new Error('Something went wrong. Please try again.')
+  if (!response.ok) {
+    // For a rejected request (400) the server explains why, e.g. "You can save up to 200 private links."
+    const reason = response.status === 400 ? await response.json().catch(() => null) : null
+    throw new Error(typeof reason === 'string' ? reason : 'Something went wrong. Please try again.')
+  }
   return response.status === 204 ? null : response.json()
 }

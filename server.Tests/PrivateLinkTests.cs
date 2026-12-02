@@ -34,6 +34,20 @@ public class PrivateLinkTests : IDisposable
     }
 
     [Fact]
+    public async Task A_user_cannot_save_more_than_200_links()
+    {
+        var client = await _api.SignedInClientAsync("google-a");
+        for (var i = 0; i < 200; i++)
+            (await client.PostAsJsonAsync("/api/private-links", new { name = $"Link {i}", url = "https://example.com" }))
+                .EnsureSuccessStatusCode();
+
+        var response = await client.PostAsJsonAsync("/api/private-links", new { name = "One too many", url = "https://example.com" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(200, (await client.GetFromJsonAsync<List<LinkResponse>>("/api/private-links"))!.Count);
+    }
+
+    [Fact]
     public async Task A_link_can_be_deleted()
     {
         var client = await _api.SignedInClientAsync("google-a");

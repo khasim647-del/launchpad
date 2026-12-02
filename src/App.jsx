@@ -6,7 +6,7 @@ import SearchHistory from './components/SearchHistory.jsx'
 import TopSites from './components/TopSites.jsx'
 import Footer from './components/Footer.jsx'
 import { DEFAULT_BOOKMARKS } from './data.js'
-import { accountsEnabled } from './api.js'
+import { accountsEnabled, wakeServer } from './api.js'
 import { useAccount } from './useAccount.js'
 import { buildSearchUrl, loadFromStorage, saveToStorage } from './utils.js'
 
@@ -22,6 +22,13 @@ function App() {
     loadFromStorage('mystart-bookmarks', DEFAULT_BOOKMARKS),
   )
   const account = useAccount()
+  const signedIn = account.user !== null
+
+  // The free API server sleeps when idle and takes several seconds to wake up.
+  // Start waking it now, so signing in is quick when the visitor gets to it.
+  useEffect(() => {
+    if (accountsEnabled && !signedIn) wakeServer()
+  }, [signedIn])
 
   // Whenever the theme changes, apply it to the page and remember it.
   useEffect(() => {
@@ -59,6 +66,7 @@ function App() {
         onToggleTheme={toggleTheme}
         accountsEnabled={accountsEnabled}
         user={account.user}
+        signingIn={account.signingIn}
         onSignIn={account.signIn}
         onSignOut={account.signOut}
       />
@@ -84,11 +92,13 @@ function App() {
               note="Only you can see these. They follow your Google account to any device."
               emptyMessage="Nothing here yet. Add websites only you should see."
               bookmarks={account.privateLinks}
+              loading={account.loading}
               onAdd={account.addPrivateLink}
               onDelete={account.deletePrivateLink}
             />
             <SearchHistory
               history={account.history}
+              loading={account.loading}
               onSearchAgain={searchAgain}
               onDelete={account.deleteSearch}
               onClear={account.clearHistory}

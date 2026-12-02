@@ -67,6 +67,40 @@ describe('useAccount', () => {
     }
   })
 
+  it('reports loading until the user data arrives', async () => {
+    signedIn()
+    let answer
+    const waiting = new Promise((resolve) => (answer = resolve))
+    vi.stubGlobal('fetch', vi.fn(() => waiting))
+    const { result } = renderHook(() => useAccount())
+
+    expect(result.current.loading).toBe(true)
+
+    await act(async () => answer({ ok: true, status: 200, json: async () => [] }))
+
+    await waitFor(() => expect(result.current.loading).toBe(false))
+  })
+
+  it('reports signing in while the server checks the Google credential', async () => {
+    let answer
+    const waiting = new Promise((resolve) => (answer = resolve))
+    vi.stubGlobal('fetch', vi.fn(() => waiting))
+    const { result } = renderHook(() => useAccount())
+
+    let signingIn
+    act(() => {
+      signingIn = result.current.signIn('google-credential')
+    })
+    expect(result.current.signingIn).toBe(true)
+
+    await act(async () => {
+      answer({ ok: true, status: 200, json: async () => ({ token: 'token-123', user }) })
+      await signingIn
+    })
+    expect(result.current.signingIn).toBe(false)
+    expect(result.current.user).toEqual(user)
+  })
+
   it('signs out when the saved sign-in has expired', async () => {
     signedIn()
     mockApi({
@@ -150,6 +184,20 @@ describe('useAccount', () => {
     expect(result.current.error).toBe('Something went wrong. Please try again.')
     expect(result.current.privateLinks).toEqual([])
     expect(result.current.user).toEqual(user)
+  })
+
+  it("shows the server's reason when it rejects a request", async () => {
+    signedIn()
+    mockApi({
+      ...emptyAccount,
+      'POST /api/private-links': { status: 400, body: 'You can save up to 200 private links.' },
+    })
+    const { result } = renderHook(() => useAccount())
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
+
+    await act(() => result.current.addPrivateLink('Bank', 'https://bank.com/'))
+
+    expect(result.current.error).toBe('You can save up to 200 private links.')
   })
 
   it('clears everything on sign out', async () => {

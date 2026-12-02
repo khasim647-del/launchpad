@@ -1,7 +1,7 @@
 import GoogleSignInButton from './GoogleSignInButton.jsx'
 
-// The top bar: logo, app name, sign-in and the dark mode switch.
-function Header({ theme, onToggleTheme, accountsEnabled, user, onSignIn, onSignOut }) {
+// The top bar: logo, app name, AI Help link, sign-in and the dark mode switch.
+function Header({ theme, onToggleTheme, accountsEnabled, user, signingIn, onSignIn, onSignOut }) {
   const isDark = theme === 'dark'
 
   return (
@@ -14,6 +14,10 @@ function Header({ theme, onToggleTheme, accountsEnabled, user, onSignIn, onSignO
       </div>
 
       <div className="header-actions">
+        <a className="ai-help-link" href="ai-help.html">
+          <span aria-hidden="true">✦</span> AI Help
+        </a>
+
         {accountsEnabled &&
           (user ? (
             <div className="account">
@@ -27,6 +31,10 @@ function Header({ theme, onToggleTheme, accountsEnabled, user, onSignIn, onSignO
                 Sign out
               </button>
             </div>
+          ) : signingIn ? (
+            <span className="account-note" role="status">
+              Signing in…
+            </span>
           ) : (
             <GoogleSignInButton theme={theme} onCredential={onSignIn} />
           ))}

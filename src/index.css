@@ -152,6 +152,22 @@ input {
   border-color: var(--accent);
 }
 
+/* Link to the AI Help guides page (public/ai-help.html) */
+.ai-help-link {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ai-help-link:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 /* ---------- Account (sign-in) ---------- */
 
 .header-actions {
@@ -659,6 +675,9 @@ input {
 
   .header {
     padding: 12px 16px;
+    /* On narrow phones the buttons move under the logo instead of overflowing. */
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
   .theme-toggle-text,

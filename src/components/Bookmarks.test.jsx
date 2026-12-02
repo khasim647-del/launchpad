@@ -24,6 +24,13 @@ describe('Bookmarks', () => {
     expect(screen.getByText('Nothing here')).toBeInTheDocument()
   })
 
+  it('shows a loading message instead of the empty message while loading', () => {
+    render(<Bookmarks bookmarks={[]} onAdd={vi.fn()} onDelete={vi.fn()} emptyMessage="Nothing here" loading />)
+
+    expect(screen.getByRole('status')).toHaveTextContent('Loading your bookmarks…')
+    expect(screen.queryByText('Nothing here')).not.toBeInTheDocument()
+  })
+
   it('deletes a bookmark with its × button', async () => {
     const onDelete = vi.fn()
     render(<Bookmarks bookmarks={bookmarks} onAdd={vi.fn()} onDelete={onDelete} />)

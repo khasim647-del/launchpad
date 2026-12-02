@@ -9,7 +9,12 @@ export function useAccount() {
   const [privateLinks, setPrivateLinks] = useState([])
   const [history, setHistory] = useState([])
   const [error, setError] = useState('')
+  const [signingIn, setSigningIn] = useState(false)
+  // The token whose data has finished loading. Until it matches, the data is
+  // still on its way (the free server can take several seconds to wake up).
+  const [loadedToken, setLoadedToken] = useState(null)
   const token = session?.token ?? null
+  const loading = token !== null && loadedToken !== token
 
   // Remember the sign-in so a page reload keeps the user signed in.
   useEffect(() => {
@@ -44,6 +49,9 @@ export function useAccount() {
       .catch((caught) => {
         if (!cancelled) handleError(caught)
       })
+      .finally(() => {
+        if (!cancelled) setLoadedToken(token)
+      })
     return () => {
       cancelled = true
     }
@@ -53,9 +61,12 @@ export function useAccount() {
   async function signIn(credential) {
     try {
       setError('')
+      setSigningIn(true)
       setSession(await apiRequest('/api/auth/google', null, { method: 'POST', body: { credential } }))
     } catch (caught) {
       handleError(caught)
+    } finally {
+      setSigningIn(false)
     }
   }
 
@@ -109,6 +120,8 @@ export function useAccount() {
     user: session?.user ?? null,
     privateLinks,
     history,
+    loading,
+    signingIn,
     error,
     dismissError: () => setError(''),
     signIn,

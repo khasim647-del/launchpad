@@ -12,6 +12,7 @@ function Bookmarks({
   title = 'Favorite bookmarks',
   note,
   emptyMessage = 'No bookmarks yet. Add your favorite websites above.',
+  loading = false,
 }) {
   const [showForm, setShowForm] = useState(false)
 
@@ -36,7 +37,11 @@ function Bookmarks({
 
       {showForm && <AddBookmarkForm onAdd={handleAdd} onCancel={() => setShowForm(false)} idPrefix={id} />}
 
-      {bookmarks.length === 0 ? (
+      {loading ? (
+        <p className="empty-message" role="status">
+          Loading your bookmarks…
+        </p>
+      ) : bookmarks.length === 0 ? (
         <p className="empty-message">{emptyMessage}</p>
       ) : (
         <ul className="bookmark-grid">

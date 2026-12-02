@@ -32,6 +32,20 @@ describe('App', () => {
     expect(screen.queryByRole('region', { name: 'Search history' })).not.toBeInTheDocument()
   })
 
+  it('starts waking the API server when the page opens', () => {
+    mockApi()
+    render(<App />)
+
+    expect(fetch).toHaveBeenCalledWith('http://api.test/')
+  })
+
+  it('links to the AI Help guides page', () => {
+    mockApi()
+    render(<App />)
+
+    expect(screen.getByRole('link', { name: /AI Help/ })).toHaveAttribute('href', 'ai-help.html')
+  })
+
   it('shows the private sections when signed in', async () => {
     localStorage.setItem('launchpad-session', JSON.stringify({ token: 't', user }))
     mockApi([{ id: 1, name: 'My Bank', url: 'https://bank.com/' }])

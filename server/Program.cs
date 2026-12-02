@@ -105,6 +105,8 @@ api.MapGet("/me", async (ClaimsPrincipal principal, LaunchpadDb db) =>
 
 // ---------- Private section ----------
 
+const int PrivateLinkLimit = 200; // stops one account from filling the database
+
 api.MapGet("/private-links", async (ClaimsPrincipal principal, LaunchpadDb db) =>
 {
     var userId = UserId(principal);
@@ -126,7 +128,11 @@ api.MapPost("/private-links", async (NewLinkRequest request, ClaimsPrincipal pri
         || request.Url!.Length > 2000)
         return Results.BadRequest("Url must be a full http(s) address.");
 
-    var link = new PrivateLink { UserId = UserId(principal), Name = name, Url = uri.AbsoluteUri };
+    var userId = UserId(principal);
+    if (await db.PrivateLinks.CountAsync(l => l.UserId == userId) >= PrivateLinkLimit)
+        return Results.BadRequest($"You can save up to {PrivateLinkLimit} private links.");
+
+    var link = new PrivateLink { UserId = userId, Name = name, Url = uri.AbsoluteUri };
     db.PrivateLinks.Add(link);
     await db.SaveChangesAsync();
     return Results.Ok(new { link.Id, link.Name, link.Url });

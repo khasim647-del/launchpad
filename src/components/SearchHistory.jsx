@@ -8,7 +8,7 @@ function formatTime(isoText) {
 }
 
 // The signed-in user's past searches. Click one to search it again.
-function SearchHistory({ history, onSearchAgain, onDelete, onClear }) {
+function SearchHistory({ history, onSearchAgain, onDelete, onClear, loading = false }) {
   const [showAll, setShowAll] = useState(false)
   const visible = showAll ? history : history.slice(0, SHORT_LIST)
 
@@ -30,7 +30,11 @@ function SearchHistory({ history, onSearchAgain, onDelete, onClear }) {
         )}
       </div>
 
-      {history.length === 0 ? (
+      {loading ? (
+        <p className="empty-message" role="status">
+          Loading your search history…
+        </p>
+      ) : history.length === 0 ? (
         <p className="empty-message">No searches yet. Your searches will show up here.</p>
       ) : (
         <ul className="history-list">
