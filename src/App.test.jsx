@@ -46,6 +46,27 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: /AI Help/ })).toHaveAttribute('href', 'ai-help.html')
   })
 
+  it('opens the Community tab from the header and goes back home', async () => {
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+    mockApi()
+    vi.mocked(fetch).mockImplementation(async (url) => ({
+      ok: true,
+      status: 200,
+      json: async () => (url.includes('/api/community/posts') ? { posts: [], hasMore: false } : []),
+    }))
+    render(<App />)
+
+    await userEvent.click(screen.getByRole('link', { name: /Community/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Community' })).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /YouTube/ })).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('link', { name: '← Home' }))
+
+    expect(await screen.findByRole('link', { name: /YouTube/ })).toBeInTheDocument()
+    window.location.hash = ''
+  })
+
   it('shows the private sections when signed in', async () => {
     localStorage.setItem('launchpad-session', JSON.stringify({ token: 't', user }))
     mockApi([{ id: 1, name: 'My Bank', url: 'https://bank.com/' }])

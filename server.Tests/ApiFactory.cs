@@ -15,7 +15,11 @@ public class ApiFactory : WebApplicationFactory<Program>
 {
     public const string TestJwtKey = "test-only-signing-key-that-is-long-enough-1234567890";
 
+    public const string AdminGoogleId = "admin"; // signs in as admin@example.com, listed in Admin:Emails
+
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"launchpad-test-{Guid.NewGuid():N}.db");
+
+    public string DatabasePath => _databasePath;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -23,6 +27,7 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Key", TestJwtKey);
         builder.UseSetting("Google:ClientId", "test-client-id");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
+        builder.UseSetting("Admin:Emails:0", $"{AdminGoogleId}@example.com");
         builder.ConfigureTestServices(services =>
             services.AddSingleton<IGoogleTokenValidator, FakeGoogle>());
     }
@@ -63,6 +68,7 @@ public class FakeGoogle : IGoogleTokenValidator
         {
             Subject = googleId,
             Email = $"{googleId}@example.com",
+            EmailVerified = !googleId.StartsWith("unverified"),
             Name = name,
             Picture = $"https://example.com/{googleId}.png",
         });

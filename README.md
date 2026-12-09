@@ -39,8 +39,29 @@ Vercel only hosts the website, so the API needs a .NET host (for example Azure A
 - `Jwt__Key` – a long random secret (at least 32 characters), e.g. from `openssl rand -base64 48`
 - `ConnectionStrings__Launchpad` – where the SQLite file lives, e.g. `Data Source=/home/launchpad.db`
 - `AllowedOrigins__0` – your website address, if it is not already in `server/appsettings.json`
+- `Admin__Emails__0` – your Google email, so you can review and restore posts hidden on the Community tab
 
 Then on Vercel → **Settings → Environment Variables** add `VITE_API_URL` (the API's address) and `VITE_GOOGLE_CLIENT_ID`, and redeploy.
+
+## Community tab
+
+Open it from the header (or go to `#community`). It has two boards:
+
+- **Road & civic issues** (Telangana): potholes, dangerous roads, missing sign boards, street lights, power, water, garbage. Pick a district, an area and optionally your exact location and one photo. Others press "Me too", and the poster marks it fixed.
+- **Help board**: "I need help", "I can help" and "Idea looking for support" posts, with replies that are either a suggestion or an offer to help. The site never handles money.
+
+Rules built into the API (`server/Community.cs`):
+- Anyone can read. Posting, replying, "me too" and reporting need Google sign-in.
+- Posts are anonymous unless the poster ticks "Show my first name". Emails are never shown.
+- Up to 5 posts and 30 replies per person per day, and at most 30 changes a minute.
+- Duplicates: before a civic issue is posted, open reports of the same kind in the same district (within 200 m, or with a matching title or area) are shown with a "Me too, it's this one" button. Posting the same title twice is refused.
+- Fixed: the poster can mark it fixed, or 2 other people pressing "It's fixed" mark it fixed. Reopening clears those votes.
+- Photos: the browser shrinks them to 1280 px JPEG plus a 320 px copy for lists; the API accepts JPEG only (up to 1.5 MB) and removes EXIF data such as GPS position. They are stored in the SQLite database.
+- When 3 different people report a post or reply, it is hidden. Admins (`Admin__Emails__0`) see a "review hidden posts" button and can restore it; after that, reports no longer hide it automatically.
+- New tables are created on startup if they are missing, so the live database is upgraded without losing data. New *columns* on an existing table are not added automatically.
+- Sign-in only accepts Google accounts with a verified email (admin rights are given by email). Requests over 3 MB are refused.
+
+Labels, districts and helpline numbers are in `src/communityData.js`.
 
 ## Tests
 

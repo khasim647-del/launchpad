@@ -1,19 +1,28 @@
 import GoogleSignInButton from './GoogleSignInButton.jsx'
 
-// The top bar: logo, app name, AI Help link, sign-in and the dark mode switch.
-function Header({ theme, onToggleTheme, accountsEnabled, user, signingIn, onSignIn, onSignOut }) {
+// The top bar: logo, app name, Community and AI Help links, sign-in and the dark mode switch.
+function Header({ view = 'home', theme, onToggleTheme, accountsEnabled, user, signingIn, onSignIn, onSignOut }) {
   const isDark = theme === 'dark'
 
   return (
     <header className="header">
-      <div className="logo">
+      <a className="logo" href="#" aria-label="Launchpad home">
         <svg className="logo-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 3h10a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z" />
         </svg>
         <span className="logo-text">Launchpad</span>
-      </div>
+      </a>
 
       <div className="header-actions">
+        <a className="ai-help-link" href={view === 'community' ? '#' : '#community'}>
+          {view === 'community' ? (
+            '← Home'
+          ) : (
+            <>
+              <span aria-hidden="true">🤝</span> Community
+            </>
+          )}
+        </a>
         <a className="ai-help-link" href="ai-help.html">
           <span aria-hidden="true">✦</span> AI Help
         </a>

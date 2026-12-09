@@ -118,6 +118,7 @@ export function useAccount() {
 
   return {
     user: session?.user ?? null,
+    token,
     privateLinks,
     history,
     loading,

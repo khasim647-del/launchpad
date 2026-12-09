@@ -23,6 +23,7 @@ var jwtKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKeyText));
 const string Issuer = "launchpad-api";
 
 var allowedOrigins = config.GetSection("AllowedOrigins").Get<string[]>() ?? [];
+var adminEmails = config.GetSection("Admin:Emails").Get<string[]>() ?? []; // can hide/unhide community posts
 
 // ---------- Services ----------
 
@@ -47,20 +48,31 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 builder.Services.AddAuthorization();
+builder.Services.AddCommunityRateLimits();
+
+// No request needs more than a few MB (the biggest is a post with a photo), so refuse
+// anything larger before reading it, whether the API runs on Kestrel or inside IIS.
+const long MaxRequestBytes = 3_000_000;
+builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = MaxRequestBytes);
+builder.Services.Configure<Microsoft.AspNetCore.Builder.IISServerOptions>(iis => iis.MaxRequestBodySize = MaxRequestBytes);
 
 var app = builder.Build();
 
-// Create the database file and tables on first run.
+// Create the database file and any missing tables. Unlike EnsureCreated, this also adds
+// tables that are new in this version to a database that already exists.
 using (var scope = app.Services.CreateScope())
 {
-    scope.ServiceProvider.GetRequiredService<LaunchpadDb>().Database.EnsureCreated();
+    scope.ServiceProvider.GetRequiredService<LaunchpadDb>().CreateMissingTables();
 }
 
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapGet("/", () => "Launchpad API is running.");
+
+app.MapCommunity(adminEmails);
 
 // ---------- Sign in ----------
 
@@ -69,7 +81,8 @@ app.MapGet("/", () => "Launchpad API is running.");
 app.MapPost("/api/auth/google", async (GoogleSignInRequest request, IGoogleTokenValidator validator, LaunchpadDb db) =>
 {
     var google = await validator.ValidateAsync(request.Credential);
-    if (google is null) return Results.Unauthorized();
+    // Admin rights are given by email, so only accept emails Google has verified.
+    if (google is null || !google.EmailVerified) return Results.Unauthorized();
 
     var user = await db.Users.SingleOrDefaultAsync(u => u.GoogleId == google.Subject);
     if (user is null)
