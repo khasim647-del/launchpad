@@ -4,6 +4,9 @@
 export const API_URL = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
 
+// Voice Vent only needs the API; sign-in also needs the Google client ID.
+export const apiEnabled = API_URL !== ''
+
 // Sign-in only appears once both settings are filled in.
 export const accountsEnabled = API_URL !== '' && GOOGLE_CLIENT_ID !== ''
 
@@ -29,7 +32,7 @@ export async function apiRequest(path, token, { method = 'GET', body } = {}) {
 
   if (response.status === 401) throw new SignedOutError('Please sign in again.')
   if (response.status === 429) throw new Error('You are doing that too fast. Please wait a minute and try again.')
-  if (response.status === 413) throw new Error('That is too large to send. Try a smaller photo.')
+  if (response.status === 413) throw new Error('That is too large to send.')
   if (!response.ok) {
     // For a rejected request (400) the server explains why, e.g. "You can save up to 200 private links."
     const reason = response.status === 400 ? await response.json().catch(() => null) : null

@@ -15,11 +15,13 @@ public class ApiFactory : WebApplicationFactory<Program>
 {
     public const string TestJwtKey = "test-only-signing-key-that-is-long-enough-1234567890";
 
-    public const string AdminGoogleId = "admin"; // signs in as admin@example.com, listed in Admin:Emails
-
     private readonly string _databasePath = Path.Combine(Path.GetTempPath(), $"launchpad-test-{Guid.NewGuid():N}.db");
 
-    public string DatabasePath => _databasePath;
+    // Tests move time forward with this instead of waiting.
+    public TestClock Clock { get; } = new();
+
+    // Extra settings for one test, e.g. a lower limit.
+    public Dictionary<string, string> Settings { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -27,9 +29,17 @@ public class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Key", TestJwtKey);
         builder.UseSetting("Google:ClientId", "test-client-id");
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
-        builder.UseSetting("Admin:Emails:0", $"{AdminGoogleId}@example.com");
+        // Tests pretend to come from different networks with X-Forwarded-For.
+        builder.UseSetting("ForwardedHeaders:Enabled", "true");
+        // High limits, so only the tests about limits ever reach them.
+        foreach (var name in new[] { "PerMinute", "SignInsPerMinute", "UploadsPerMinute", "ActionsPerMinute", "ReadsPerMinute" })
+            builder.UseSetting($"RateLimits:{name}", "100000");
+        foreach (var (key, value) in Settings) builder.UseSetting(key, value);
         builder.ConfigureTestServices(services =>
-            services.AddSingleton<IGoogleTokenValidator, FakeGoogle>());
+        {
+            services.AddSingleton<IGoogleTokenValidator, FakeGoogle>();
+            services.AddSingleton<TimeProvider>(Clock);
+        });
     }
 
     // Signs in through the API (with the fake Google) and returns a client that sends the token.
@@ -51,6 +61,12 @@ public class ApiFactory : WebApplicationFactory<Program>
         SqliteConnection.ClearAllPools();
         File.Delete(_databasePath);
     }
+}
+
+public class TestClock : TimeProvider
+{
+    public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow;
+    public override DateTimeOffset GetUtcNow() => Now;
 }
 
 // Pretends to be Google: accepts credentials made by Credential(), rejects everything else.

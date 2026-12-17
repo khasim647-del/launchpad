@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App.jsx'
@@ -8,6 +8,11 @@ const user = { id: 1, email: 'test@example.com', name: 'Test User', pictureUrl: 
 // The Google button loads a script from Google; the page tests don't need it.
 vi.mock('./components/GoogleSignInButton.jsx', () => ({
   default: () => <button type="button">Sign in with Google</button>,
+}))
+
+// Voice Vent has its own tests; here we only check that the app opens it.
+vi.mock('./voicevent/VoiceVent.jsx', () => ({
+  default: () => <h1>Scream into the black hole</h1>,
 }))
 
 function mockApi(privateLinks = [], history = []) {
@@ -46,25 +51,22 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: /AI Help/ })).toHaveAttribute('href', 'ai-help.html')
   })
 
-  it('opens the Community tab from the header and goes back home', async () => {
-    vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  it('opens Voice Vent from its link and comes back', async () => {
     mockApi()
-    vi.mocked(fetch).mockImplementation(async (url) => ({
-      ok: true,
-      status: 200,
-      json: async () => (url.includes('/api/community/posts') ? { posts: [], hasMore: false } : []),
-    }))
     render(<App />)
 
-    await userEvent.click(screen.getByRole('link', { name: /Community/ }))
+    const link = screen.getByRole('link', { name: /Voice Vent/ })
+    expect(link).toHaveAttribute('href', '#voice-vent')
+    await userEvent.click(link)
 
-    expect(await screen.findByRole('heading', { name: 'Community' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Scream into the black hole' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /YouTube/ })).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('link', { name: '← Home' }))
-
+    act(() => {
+      window.location.hash = ''
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+    })
     expect(await screen.findByRole('link', { name: /YouTube/ })).toBeInTheDocument()
-    window.location.hash = ''
   })
 
   it('shows the private sections when signed in', async () => {

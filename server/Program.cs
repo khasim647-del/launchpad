@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 using Launchpad.Api;
@@ -23,7 +24,6 @@ var jwtKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKeyText));
 const string Issuer = "launchpad-api";
 
 var allowedOrigins = config.GetSection("AllowedOrigins").Get<string[]>() ?? [];
-var adminEmails = config.GetSection("Admin:Emails").Get<string[]>() ?? []; // can hide/unhide community posts
 
 // ---------- Services ----------
 
@@ -32,9 +32,13 @@ builder.Services.AddSingleton<IGoogleTokenValidator>(new GoogleTokenValidator(go
 builder.Services.AddDbContext<LaunchpadDb>(options =>
     options.UseSqlite(config.GetConnectionString("Launchpad") ?? "Data Source=launchpad.db"));
 
+// Only our own website may call the API from a browser, and only with what it needs.
 builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
-        policy.WithOrigins(allowedOrigins).AllowAnyHeader().AllowAnyMethod()));
+        policy.WithOrigins(allowedOrigins)
+            .WithMethods("GET", "POST", "PUT", "DELETE")
+            .WithHeaders("Authorization", "Content-Type", VoiceVent.KeyHeader)
+            .SetPreflightMaxAge(TimeSpan.FromHours(2)))); // fewer preflight round trips
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -45,15 +49,30 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidIssuer = Issuer,
             ValidAudience = Issuer,
             IssuerSigningKey = jwtKey,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256], // refuse tokens signed any other way
+            ClockSkew = TimeSpan.FromMinutes(1),
         };
     });
 builder.Services.AddAuthorization();
-builder.Services.AddCommunityRateLimits();
+builder.Services.AddLaunchpadRateLimits(config);
+builder.Services.AddTrustedProxy();
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 
-// No request needs more than a few MB (the biggest is a post with a photo), so refuse
+// Voice Vent
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(config.GetSection("VoiceVent").Get<VentLimits>() ?? new VentLimits());
+builder.Services.AddSingleton(new IpHasher(SHA256.HashData(Encoding.UTF8.GetBytes("vent-ip|" + jwtKeyText))));
+builder.Services.AddSingleton<VentCleanup>();
+builder.Services.AddHostedService(services => services.GetRequiredService<VentCleanup>());
+
+// No request needs more than a few MB, so refuse
 // anything larger before reading it, whether the API runs on Kestrel or inside IIS.
 const long MaxRequestBytes = 3_000_000;
-builder.WebHost.ConfigureKestrel(kestrel => kestrel.Limits.MaxRequestBodySize = MaxRequestBytes);
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    kestrel.Limits.MaxRequestBodySize = MaxRequestBytes;
+    kestrel.AddServerHeader = false; // don't advertise the server software
+});
 builder.Services.Configure<Microsoft.AspNetCore.Builder.IISServerOptions>(iis => iis.MaxRequestBodySize = MaxRequestBytes);
 
 var app = builder.Build();
@@ -65,14 +84,17 @@ using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<LaunchpadDb>().CreateMissingTables();
 }
 
+if (config.GetValue("ForwardedHeaders:Enabled", false)) app.UseForwardedHeaders();
+if (!app.Environment.IsDevelopment()) app.UseHsts();
+app.UseSecurityHeaders();
 app.UseCors();
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
-app.UseRateLimiter();
 
 app.MapGet("/", () => "Launchpad API is running.");
 
-app.MapCommunity(adminEmails);
+app.MapVoiceVent();
 
 // ---------- Sign in ----------
 
@@ -105,7 +127,7 @@ app.MapPost("/api/auth/google", async (GoogleSignInRequest request, IGoogleToken
     });
 
     return Results.Ok(new { token, user = ToDto(user) });
-});
+}).RequireRateLimiting(RateLimits.SignIn);
 
 // Everything below needs a signed-in user, and only ever touches that user's rows.
 var api = app.MapGroup("/api").RequireAuthorization();

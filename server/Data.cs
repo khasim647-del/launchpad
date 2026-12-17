@@ -33,76 +33,70 @@ public class SearchEntry
     public DateTime SearchedAt { get; set; } = DateTime.UtcNow;
 }
 
-// A public post on the Community tab: a civic issue (board "civic") or a help-board post (board "help").
-public class Post
-{
-    public int Id { get; set; }
-    public int UserId { get; set; }
-    public required string Board { get; set; }
-    public required string Category { get; set; }
-    public required string Title { get; set; }
-    public required string Body { get; set; }
-    public string? District { get; set; }
-    public string? Area { get; set; }
-    public double? Latitude { get; set; }
-    public double? Longitude { get; set; }
-    public string? AuthorName { get; set; } // first name, only when the poster chose to show it
-    public bool HasPhoto { get; set; }
-    public int MeTooCount { get; set; } // kept in step with MeToos, so lists and "top" sorting need no counting
-    public int ReplyCount { get; set; } // visible replies
-    public int FixVoteCount { get; set; } // people (not the author) saying a civic issue is fixed
-    public bool Resolved { get; set; } // fixed (civic) or solved (help)
-    public DateTime? ResolvedAt { get; set; }
-    public bool Hidden { get; set; } // hidden by reports or by an admin
-    public bool Reviewed { get; set; } // an admin un-hid it, so reports no longer hide it automatically
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
+// ---------- Voice Vent (see VoiceVent.cs) ----------
 
-// The one photo a post may have, kept apart so lists never load the bytes.
-public class PostPhoto
+// One anonymous voice clip. Ids are random, so nobody can walk through them in order.
+public class VentClip
 {
-    public int PostId { get; set; }
-    public required byte[] Bytes { get; set; } // up to 1280 px
-    public byte[]? Thumb { get; set; } // small copy for lists
-}
-
-// A reply under a post: a suggestion, or an offer to help.
-public class Reply
-{
-    public int Id { get; set; }
-    public int PostId { get; set; }
-    public int UserId { get; set; }
-    public required string Kind { get; set; }
-    public required string Body { get; set; }
-    public string? AuthorName { get; set; }
+    public required string Id { get; set; }
+    public required string OwnerHash { get; set; } // SHA-256 of the browser's key
+    public required string IpHash { get; set; }    // keyed hash of the network, for limits and reports
+    public int Seconds { get; set; }
+    public required string Voice { get; set; }
+    public required string ContentType { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public DateTime ExpiresAt { get; set; }
     public bool Hidden { get; set; }
-    public bool Reviewed { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public int Hugs { get; set; }
+    public int Sames { get; set; }
+    public int Strongs { get; set; }
+    public int ReplyCount { get; set; }
 }
 
-// "Me too": one per user per post.
-public class MeToo
+// The audio, kept apart so lists never load it.
+public class VentClipAudio
 {
-    public int PostId { get; set; }
-    public int UserId { get; set; }
+    public required string ClipId { get; set; }
+    public required byte[] Bytes { get; set; }
 }
 
-// "It's fixed": someone other than the author confirming a civic issue is fixed. One per user per post.
-public class FixVote
+// A voice reply to a clip. Only the clip's owner and the reply's author can hear it.
+public class VentReply
 {
-    public int PostId { get; set; }
-    public int UserId { get; set; }
+    public required string Id { get; set; }
+    public required string ClipId { get; set; }
+    public required string AuthorHash { get; set; }
+    public required string IpHash { get; set; }
+    public int Seconds { get; set; }
+    public required string Voice { get; set; }
+    public required string ContentType { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public bool Hidden { get; set; }
 }
 
-// A user flagging a post or reply as spam, abuse, scam and so on. One per user per item.
-public class Report
+public class VentReplyAudio
+{
+    public required string ReplyId { get; set; }
+    public required byte[] Bytes { get; set; }
+}
+
+// One reaction per browser per clip.
+public class VentReaction
+{
+    public required string ClipId { get; set; }
+    public required string OwnerHash { get; set; }
+    public required string Kind { get; set; }
+}
+
+public class VentReport
 {
     public int Id { get; set; }
-    public int UserId { get; set; }
-    public required string TargetType { get; set; } // "post" or "reply"
-    public int TargetId { get; set; }
+    public required string TargetType { get; set; } // "clip" or "reply"
+    public required string TargetId { get; set; }
+    public required string ReporterHash { get; set; }
+    public required string IpHash { get; set; }
     public required string Reason { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; set; }
 }
 
 public class LaunchpadDb(DbContextOptions<LaunchpadDb> options) : DbContext(options)
@@ -110,12 +104,12 @@ public class LaunchpadDb(DbContextOptions<LaunchpadDb> options) : DbContext(opti
     public DbSet<User> Users => Set<User>();
     public DbSet<PrivateLink> PrivateLinks => Set<PrivateLink>();
     public DbSet<SearchEntry> SearchHistory => Set<SearchEntry>();
-    public DbSet<Post> Posts => Set<Post>();
-    public DbSet<PostPhoto> PostPhotos => Set<PostPhoto>();
-    public DbSet<Reply> Replies => Set<Reply>();
-    public DbSet<MeToo> MeToos => Set<MeToo>();
-    public DbSet<FixVote> FixVotes => Set<FixVote>();
-    public DbSet<Report> Reports => Set<Report>();
+    public DbSet<VentClip> VentClips => Set<VentClip>();
+    public DbSet<VentClipAudio> VentClipAudio => Set<VentClipAudio>();
+    public DbSet<VentReply> VentReplies => Set<VentReply>();
+    public DbSet<VentReplyAudio> VentReplyAudio => Set<VentReplyAudio>();
+    public DbSet<VentReaction> VentReactions => Set<VentReaction>();
+    public DbSet<VentReport> VentReports => Set<VentReport>();
 
     // Runs the model's CREATE statements with IF NOT EXISTS, so new tables and indexes are
     // added and existing ones (and their data) are left alone. New columns on old tables are
@@ -150,24 +144,24 @@ public class LaunchpadDb(DbContextOptions<LaunchpadDb> options) : DbContext(opti
         model.Entity<PrivateLink>().HasOne<User>().WithMany().HasForeignKey(l => l.UserId).OnDelete(DeleteBehavior.Cascade);
         model.Entity<SearchEntry>().HasOne<User>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
 
-        // Community. Deleting a post deletes its photo, replies and me-toos.
-        model.Entity<Post>().HasIndex(p => new { p.Board, p.Hidden, p.Id });
-        model.Entity<Post>().HasIndex(p => new { p.Board, p.Hidden, p.MeTooCount });
-        model.Entity<Post>().HasIndex(p => new { p.Board, p.Category, p.District, p.Resolved });
-        model.Entity<Post>().HasIndex(p => new { p.UserId, p.CreatedAt });
-        model.Entity<Post>().HasOne<User>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<PostPhoto>().HasKey(p => p.PostId);
-        model.Entity<PostPhoto>().HasOne<Post>().WithOne().HasForeignKey<PostPhoto>(p => p.PostId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<Reply>().HasIndex(r => r.PostId);
-        model.Entity<Reply>().HasIndex(r => new { r.UserId, r.CreatedAt });
-        model.Entity<Reply>().HasOne<Post>().WithMany().HasForeignKey(r => r.PostId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<Reply>().HasOne<User>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<MeToo>().HasKey(m => new { m.PostId, m.UserId });
-        model.Entity<MeToo>().HasOne<Post>().WithMany().HasForeignKey(m => m.PostId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<FixVote>().HasKey(v => new { v.PostId, v.UserId });
-        model.Entity<FixVote>().HasOne<Post>().WithMany().HasForeignKey(v => v.PostId).OnDelete(DeleteBehavior.Cascade);
-        model.Entity<Report>().HasIndex(r => new { r.UserId, r.TargetType, r.TargetId }).IsUnique();
-        model.Entity<Report>().HasIndex(r => new { r.TargetType, r.TargetId });
+        // Voice Vent. Deleting a clip deletes its audio, replies, reply audio and reactions.
+        model.Entity<VentClip>().HasIndex(c => new { c.Hidden, c.ExpiresAt });
+        model.Entity<VentClip>().HasIndex(c => new { c.OwnerHash, c.CreatedAt });
+        model.Entity<VentClip>().HasIndex(c => new { c.IpHash, c.CreatedAt });
+        model.Entity<VentClipAudio>().HasKey(a => a.ClipId);
+        model.Entity<VentClipAudio>().HasOne<VentClip>().WithOne().HasForeignKey<VentClipAudio>(a => a.ClipId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<VentReply>().HasIndex(r => new { r.ClipId, r.CreatedAt });
+        model.Entity<VentReply>().HasIndex(r => new { r.AuthorHash, r.CreatedAt });
+        model.Entity<VentReply>().HasIndex(r => new { r.IpHash, r.CreatedAt });
+        model.Entity<VentReply>().HasOne<VentClip>().WithMany().HasForeignKey(r => r.ClipId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<VentReplyAudio>().HasKey(a => a.ReplyId);
+        model.Entity<VentReplyAudio>().HasOne<VentReply>().WithOne().HasForeignKey<VentReplyAudio>(a => a.ReplyId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<VentReaction>().HasKey(r => new { r.ClipId, r.OwnerHash });
+        model.Entity<VentReaction>().HasOne<VentClip>().WithMany().HasForeignKey(r => r.ClipId).OnDelete(DeleteBehavior.Cascade);
+        model.Entity<VentReport>().HasIndex(r => new { r.TargetType, r.TargetId, r.ReporterHash }).IsUnique();
+        model.Entity<VentReport>().HasIndex(r => new { r.IpHash, r.CreatedAt });
+        model.Entity<VentReport>().HasIndex(r => r.CreatedAt);
+
     }
 }
 

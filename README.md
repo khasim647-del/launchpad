@@ -11,6 +11,14 @@ npm run build    # make a production build in the dist/ folder
 npm run preview  # preview that production build
 ```
 
+## Voice Vent
+
+Open it from the **Voice Vent** link in the header (or go to `#voice-vent`). People record up to 60 seconds, choose a voice disguise, then either feed it to the black hole (deleted, never uploaded) or put it in orbit, where strangers can catch it, react and send a voice reply of up to 30 seconds. No sign-in: each browser gets a random anonymous key and the server stores only its hash. Every clip and its replies are deleted after 24 hours. Reports from 3 different networks hide a clip or reply.
+
+- The disguise runs in the browser before upload, so the server never receives the real voice unless "My own voice" is chosen.
+- Feeding a scream to the black hole works without the API. Putting it in orbit and catching voices need the API (`VITE_API_URL`).
+- Limits (clips per day and so on) are in the `VoiceVent` section of `server/appsettings.json`.
+
 ## Google sign-in, private bookmarks and search history
 
 Signing in is optional. Signed-in users get a private bookmarks section and their search history, stored by the .NET API in `server/` so only they can see them. Until the two settings below are filled in, the site works exactly as before without a sign-in button.
@@ -39,29 +47,19 @@ Vercel only hosts the website, so the API needs a .NET host (for example Azure A
 - `Jwt__Key` – a long random secret (at least 32 characters), e.g. from `openssl rand -base64 48`
 - `ConnectionStrings__Launchpad` – where the SQLite file lives, e.g. `Data Source=/home/launchpad.db`
 - `AllowedOrigins__0` – your website address, if it is not already in `server/appsettings.json`
-- `Admin__Emails__0` – your Google email, so you can review and restore posts hidden on the Community tab
+- In App Service **Configuration → General settings**, turn **HTTPS Only** on.
+
+Other settings already have safe defaults in `server/appsettings.json`:
+- `ForwardedHeaders__Enabled` (`true`) – trust the single proxy in front of the API (Azure's), so rate limits see each visitor's real address. Set it to `false` if the API is ever reachable directly, without a proxy in front.
+- `RateLimits__*` – requests per minute per visitor: `Global` 300, `SignIn` 10, `Upload` 6, `Action` 60, `Read` 150.
+- `VoiceVent__*` – Voice Vent daily caps (`ClipsPerDay`, `RepliesPerDay`, `MaxActiveClips`, …).
 
 Then on Vercel → **Settings → Environment Variables** add `VITE_API_URL` (the API's address) and `VITE_GOOGLE_CLIENT_ID`, and redeploy.
 
-## Community tab
-
-Open it from the header (or go to `#community`). It has two boards:
-
-- **Road & civic issues** (Telangana): potholes, dangerous roads, missing sign boards, street lights, power, water, garbage. Pick a district, an area and optionally your exact location and one photo. Others press "Me too", and the poster marks it fixed.
-- **Help board**: "I need help", "I can help" and "Idea looking for support" posts, with replies that are either a suggestion or an offer to help. The site never handles money.
-
-Rules built into the API (`server/Community.cs`):
-- Anyone can read. Posting, replying, "me too" and reporting need Google sign-in.
-- Posts are anonymous unless the poster ticks "Show my first name". Emails are never shown.
-- Up to 5 posts and 30 replies per person per day, and at most 30 changes a minute.
-- Duplicates: before a civic issue is posted, open reports of the same kind in the same district (within 200 m, or with a matching title or area) are shown with a "Me too, it's this one" button. Posting the same title twice is refused.
-- Fixed: the poster can mark it fixed, or 2 other people pressing "It's fixed" mark it fixed. Reopening clears those votes.
-- Photos: the browser shrinks them to 1280 px JPEG plus a 320 px copy for lists; the API accepts JPEG only (up to 1.5 MB) and removes EXIF data such as GPS position. They are stored in the SQLite database.
-- When 3 different people report a post or reply, it is hidden. Admins (`Admin__Emails__0`) see a "review hidden posts" button and can restore it; after that, reports no longer hide it automatically.
-- New tables are created on startup if they are missing, so the live database is upgraded without losing data. New *columns* on an existing table are not added automatically.
-- Sign-in only accepts Google accounts with a verified email (admin rights are given by email). Requests over 3 MB are refused.
-
-Labels, districts and helpline numbers are in `src/communityData.js`.
+### Security
+- The production build adds a Content Security Policy to `index.html` (see `vite.config.js`). It allows scripts only from this site and Google sign-in, and connections only to this site, the API in `VITE_API_URL` and Google. **Redeploy after changing `VITE_API_URL`**, because the policy is fixed at build time.
+- `vercel.json` sets HSTS, blocks framing, and allows the microphone only for this site.
+- The API sends its own security headers, pins sign-in tokens to HS256 and rate-limits every visitor.
 
 ## Tests
 
@@ -82,7 +80,8 @@ API tests in `server.Tests/` start the real API with an empty temporary database
 - `src/useAccount.js` and `src/api.js` – sign-in, private bookmarks and search history (talks to the API)
 - `src/components/` – one file per part of the page
 - `src/index.css` – all styles; colors are variables at the top
-- `server/` – the .NET 8 API: Google sign-in check, private bookmarks and search history (SQLite database)
+- `src/voicevent/` – Voice Vent: the WebGL black hole (`scene.js`), microphone recorder and voice disguise (`recorder.js`, `disguise-worklet.js`), API calls (`ventApi.js`) and the page (`VoiceVent.jsx`). It loads only when opened.
+- `server/` – the .NET 8 API: Google sign-in check, private bookmarks, search history and Voice Vent (`VoiceVent.cs`), security settings (`Security.cs`), SQLite database
 - `server.Tests/` – tests for the API
 
 ## Host it

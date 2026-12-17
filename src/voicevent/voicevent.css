@@ -1,0 +1,622 @@
+/* Voice Vent. Everything is scoped under .vv so it can't leak into the rest of Launchpad. */
+.vv {
+  --vv-ink: #eef2ff;
+  --vv-mute: #aab5d8;
+  --vv-acc: #ff6b8b;
+  --vv-glass: rgba(10, 12, 32, 0.62);
+  --vv-line: rgba(255, 255, 255, 0.14);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  color-scheme: dark;
+  background: #02030a;
+  color: var(--vv-ink);
+  font: 16px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.vv *,
+.vv *::before,
+.vv *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.vv button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.vv button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.vv button:focus-visible,
+.vv a:focus-visible,
+.vv input:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.vv a {
+  color: #c9d6ff;
+}
+.vv h1,
+.vv h2 {
+  margin: 0;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.vv p {
+  margin: 0;
+}
+
+.vv-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.vv-fallback {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 43%, #000 0 15vmin, #e9efff 15.6vmin, #6f8cff 17vmin, #1b1f6b 26vmin, #02030a 44vmin);
+}
+.vv-glass {
+  background: var(--vv-glass);
+  border: 1px solid var(--vv-line);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---------- Orbs ---------- */
+.vv-orbs {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.vv-orb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0, #d6e3ff 18%, #7896ff 50%, #1b2a7a 100%);
+  box-shadow: 0 0 22px rgba(140, 170, 255, 0.75);
+  will-change: transform;
+}
+.vv-orb--mine {
+  background: radial-gradient(circle at 34% 28%, #fff 0, #ffd3dc 18%, #ff6b8b 52%, #7a1030 100%);
+  box-shadow: 0 0 26px rgba(255, 107, 139, 0.8);
+}
+.vv button.vv-orb--mine,
+.vv--catch button.vv-orb {
+  pointer-events: auto;
+}
+.vv button.vv-orb:hover {
+  box-shadow: 0 0 0 3px #fff, 0 0 34px rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- Top bar ---------- */
+.vv-ui {
+  position: relative;
+  z-index: 2;
+}
+.vv-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+}
+.vv-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--vv-ink) !important;
+  text-decoration: none;
+}
+.vv-brand-sub {
+  color: var(--vv-mute);
+  font-weight: 500;
+}
+.vv-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+}
+.vv-tabs button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #c9d2ee;
+  font-weight: 600;
+  font-size: 14px;
+}
+.vv-tabs button[aria-pressed='true'] {
+  background: #f4f6ff;
+  color: #0a0c20;
+}
+.vv-right {
+  display: flex;
+  gap: 8px;
+}
+.vv-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.vv-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--vv-acc);
+  color: #2a0711;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+}
+
+.vv-intro {
+  position: fixed;
+  z-index: 2;
+  left: 24px;
+  top: 86px;
+  max-width: 380px;
+  pointer-events: none;
+  text-shadow: 0 2px 18px #000;
+}
+.vv-intro h1 {
+  font-size: clamp(30px, 4.4vw, 50px);
+}
+.vv-intro p {
+  margin-top: 10px;
+  color: #c9d2ee;
+}
+.vv-help {
+  position: fixed;
+  z-index: 2;
+  right: 18px;
+  top: 70px;
+  max-width: 340px;
+  font-size: 12px;
+  color: var(--vv-mute);
+  text-align: right;
+}
+.vv-help-dock {
+  display: none;
+}
+
+/* ---------- Dock ---------- */
+.vv-dock {
+  position: fixed;
+  z-index: 3;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(700px, calc(100% - 24px));
+  max-height: calc(100% - 150px);
+  overflow: auto;
+  border-radius: 24px;
+  padding: 18px 20px;
+}
+.vv-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.vv-tight {
+  gap: 8px;
+}
+.vv-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+}
+.vv-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.vv-center {
+  justify-content: center;
+  text-align: center;
+}
+.vv-gap {
+  gap: 18px;
+}
+.vv-between {
+  justify-content: space-between;
+}
+.vv-end {
+  justify-content: flex-end;
+}
+.vv-stretch {
+  align-items: stretch;
+}
+.vv-grow {
+  flex: 1;
+}
+.vv-self-center {
+  align-self: center;
+}
+.vv-mute {
+  color: var(--vv-mute);
+  font-size: 14px;
+}
+.vv-small {
+  font-size: 13px;
+}
+.vv-rec {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: radial-gradient(circle at 34% 28%, #fff 0, #ffd3dc 14%, #ff6b8b 48%, #7a1030 100%);
+  box-shadow: 0 0 30px rgba(255, 107, 139, 0.6);
+  transition: box-shadow 0.08s;
+}
+.vv-rec--stop {
+  background: radial-gradient(circle at 34% 28%, #ffe0e6 0, #ff4d6d 48%, #5c0820 100%);
+}
+.vv-time {
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.vv-time small {
+  font-size: 15px;
+  color: var(--vv-mute);
+}
+.vv-big {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  flex: 1 1 240px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  text-align: left;
+  border: 1px solid var(--vv-line);
+  background: rgba(255, 255, 255, 0.05);
+}
+.vv-big b {
+  font-size: 16px;
+}
+.vv-big small {
+  font-size: 13px;
+  color: var(--vv-mute);
+}
+.vv-big--prime {
+  background: #f4f6ff;
+  color: #0a0c20 !important;
+  border-color: #f4f6ff;
+}
+.vv-big--prime small {
+  color: #3b4266;
+}
+.vv-chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--vv-line);
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 14px;
+  font-weight: 600;
+}
+.vv-chip--icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vv-chip[aria-pressed='true'] {
+  background: #f4f6ff;
+  color: #0a0c20 !important;
+  border-color: #f4f6ff;
+}
+.vv-ghost {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--vv-mute) !important;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.vv-danger {
+  align-self: flex-start;
+  color: #ffb3c3 !important;
+}
+.vv-btn {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--vv-line);
+  background: rgba(255, 255, 255, 0.06);
+  font-weight: 600;
+  font-size: 15px;
+}
+.vv-btn--prime {
+  background: #f4f6ff;
+  color: #0a0c20 !important;
+  border-color: #f4f6ff;
+}
+.vv-mini {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  border: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: radial-gradient(circle at 34% 28%, #fff 0, #d6e3ff 18%, #7896ff 50%, #1b2a7a 100%);
+}
+.vv-mini[aria-busy='true'] {
+  opacity: 0.6;
+}
+.vv-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 36px;
+  flex: 1 1 200px;
+}
+.vv-wave i {
+  flex: 1;
+  max-width: 5px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.vv-wave i.on {
+  background: #c9d6ff;
+}
+.vv-tag {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 13px;
+}
+.vv-tag--hot {
+  background: rgba(255, 107, 139, 0.18);
+  color: #ffc2cf;
+  font-weight: 600;
+}
+.vv-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--vv-line);
+}
+.vv-box b {
+  font-size: 15px;
+}
+
+/* ---------- My orbs ---------- */
+.vv-drawer {
+  position: fixed;
+  z-index: 5;
+  top: 100px;
+  right: 12px;
+  bottom: 12px;
+  width: min(390px, calc(100% - 24px));
+  border-radius: 22px;
+  padding: 20px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: rgba(10, 12, 32, 0.9);
+}
+.vv-drawer h2 {
+  font-size: 24px;
+}
+.vv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--vv-line);
+}
+.vv-ring {
+  flex: none;
+  transform: rotate(-90deg);
+}
+.vv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--vv-mute);
+}
+.vv-stats b {
+  display: block;
+  font-size: 19px;
+  color: var(--vv-ink);
+}
+.vv-reply {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+
+/* ---------- Dialogs and toast ---------- */
+.vv-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: rgba(2, 3, 10, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.vv-modal {
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  border-radius: 22px;
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vv-modal h2 {
+  font-size: 26px;
+}
+.vv-modal p {
+  color: #c9d2ee;
+}
+.vv-reason {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--vv-line);
+  background: rgba(255, 255, 255, 0.04);
+  text-align: left;
+  font-size: 15px;
+}
+.vv-reason[aria-pressed='true'] {
+  border-color: var(--vv-acc);
+  background: rgba(255, 107, 139, 0.14);
+}
+.vv-check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+}
+.vv-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--vv-acc);
+}
+.vv-toast {
+  position: fixed;
+  z-index: 7;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  max-width: calc(100% - 24px);
+  text-align: center;
+}
+.vv-toast--show {
+  opacity: 1;
+}
+.vv-float {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  color: #ffb3c3;
+}
+
+@media (max-width: 900px) {
+  .vv-help {
+    display: none;
+  }
+  .vv-help-dock {
+    display: block;
+    font-size: 12px;
+    text-align: center;
+    margin-top: 10px;
+  }
+  .vv-intro {
+    top: 118px;
+    left: 16px;
+    right: 16px;
+  }
+  .vv-intro p {
+    font-size: 15px;
+  }
+}
+@media (max-width: 900px) {
+  .vv-drawer {
+    top: 72px;
+  }
+}
+/* Narrow screens: back link and buttons on one row, the two tabs full width below. */
+@media (max-width: 760px) {
+  .vv-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .vv-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .vv-tabs button {
+    flex: 1;
+    padding: 0 12px;
+  }
+  .vv-brand-sub {
+    display: none;
+  }
+  .vv-intro {
+    top: 128px;
+  }
+}
+@media (max-width: 600px) {
+  .vv-dock {
+    padding: 14px;
+    bottom: 10px;
+  }
+  .vv-rec {
+    width: 76px;
+    height: 76px;
+  }
+  .vv-intro h1 {
+    font-size: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vv-toast,
+  .vv-rec {
+    transition: none;
+  }
+}
